@@ -2735,23 +2735,57 @@ int main(int argc, char *argv[])
    // BEGIN timestep to solution */
 #if USE_MPI   
    double start = MPI_Wtime();
+   double iter_start, iter_end, iter_mid;
 #else
    timeval start;
    gettimeofday(&start, NULL) ;
+
+   timeval iter_start;
+   timeval iter_mid;
+   timeval iter_end;
 #endif
+   double iter_TI_ms;
+   double iter_LLF_ms;
+
 //debug to see region sizes
 //   for(Int_t i = 0; i < locDom->numReg(); i++)
 //      std::cout << "region" << i + 1<< "size" << locDom->regElemSize(i) <<std::endl;
+
    while((locDom->time() < locDom->stoptime()) && (locDom->cycle() < opts.its)) {
 
-      TimeIncrement(*locDom) ;
+#if USE_MPI   
+      iter_start = MPI_Wtime();
+#else
+      gettimeofday(&iter_start, NULL) ;
+#endif
+
+      TimeIncrement(*locDom);
+
+#if USE_MPI   
+      iter_mid = MPI_Wtime();
+#else
+      gettimeofday(&iter_mid, NULL) ;
+#endif
+
       LagrangeLeapFrog(*locDom) ;
+
+#if USE_MPI
+      iter_end = MPI_Wtime();
+      iter_TI_ms = (iter_mid - iter_start) * 1000;
+      iter_LLF_ms = (iter_end - iter_mid) * 1000;
+#else
+      gettimeofday(&iter_end, NULL);
+      iter_TI_ms = (double)(iter_mid.tv_sec - iter_start.tv_sec)*1000 + ((double)(iter_mid.tv_usec - iter_start.tv_usec))/1000 ;
+      iter_LLF_ms = (double)(iter_end.tv_sec - iter_mid.tv_sec)*1000 + ((double)(iter_end.tv_usec - iter_mid.tv_usec))/1000 ;
+#endif
 
       if ((opts.showProg != 0) && (opts.quiet == 0) && (myRank == 0)) {
          std::cout << "cycle = " << locDom->cycle()       << ", "
                    << std::scientific
-                   << "time = " << double(locDom->time()) << ", "
-                   << "dt="     << double(locDom->deltatime()) << "\n";
+                   << "time = "   << double(locDom->time()) << ", "
+                   << "dt = "       << double(locDom->deltatime()) << ", "
+                   << "TI_ms = "  << double(iter_TI_ms) << ", "
+                   << "LLF_ms = "  << double(iter_LLF_ms) << "\n";
          std::cout.unsetf(std::ios_base::floatfield);
       }
    }
