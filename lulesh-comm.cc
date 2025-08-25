@@ -59,6 +59,10 @@
 void CommRecv(Domain& domain, Int_t msgType, Index_t xferFields,
               Index_t dx, Index_t dy, Index_t dz, bool doRecv, bool planeOnly) {
 
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
+
    if (domain.numRanks() == 1)
       return ;
 
@@ -358,6 +362,9 @@ void CommSend(Domain& domain, Int_t msgType,
               Index_t xferFields, Domain_member *fieldData,
               Index_t dx, Index_t dy, Index_t dz, bool doSend, bool planeOnly)
 {
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
 
    if (domain.numRanks() == 1)
       return ;

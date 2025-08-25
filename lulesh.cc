@@ -166,6 +166,9 @@ Additional BSD Notice
 static inline
 void TimeIncrement(Domain& domain)
 {
+#ifdef USE_CALIPER
+    CALI_CXX_MARK_FUNCTION;
+#endif
    Real_t targetdt = domain.stoptime() - domain.time() ;
 
    if ((domain.dtfixed() <= Real_t(0.0)) && (domain.cycle() != Int_t(0))) {
@@ -1103,6 +1106,9 @@ void CalcVolumeForceForElems(Domain& domain)
 
 static inline void CalcForceForNodes(Domain& domain)
 {
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
   Index_t numNode = domain.numNode() ;
 
 #if USE_MPI  
@@ -1139,7 +1145,6 @@ static inline void CalcForceForNodes(Domain& domain)
 static inline
 void CalcAccelerationForNodes(Domain &domain, Index_t numNode)
 {
-   
 #pragma omp parallel for firstprivate(numNode)
    for (Index_t i = 0; i < numNode; ++i) {
       domain.xdd(i) = domain.fx(i) / domain.nodalMass(i);
@@ -1184,7 +1189,6 @@ static inline
 void CalcVelocityForNodes(Domain &domain, const Real_t dt, const Real_t u_cut,
                           Index_t numNode)
 {
-
 #pragma omp parallel for firstprivate(numNode)
    for ( Index_t i = 0 ; i < numNode ; ++i )
    {
@@ -1223,6 +1227,9 @@ void CalcPositionForNodes(Domain &domain, const Real_t dt, Index_t numNode)
 static inline
 void LagrangeNodal(Domain& domain)
 {
+#ifdef USE_CALIPER
+    CALI_CXX_MARK_FUNCTION;
+#endif
 #ifdef SEDOV_SYNC_POS_VEL_EARLY
    Domain_member fieldData[6] ;
 #endif
@@ -1572,6 +1579,9 @@ void CalcKinematicsForElems( Domain &domain,
 static inline
 void CalcLagrangeElements(Domain& domain)
 {
+#ifdef USE_CALIPER
+    CALI_CXX_MARK_FUNCTION;
+#endif
    Index_t numElem = domain.numElem() ;
    if (numElem > 0) {
       const Real_t deltatime = domain.deltatime() ;
@@ -1945,6 +1955,9 @@ void CalcMonotonicQForElems(Domain& domain)
 static inline
 void CalcQForElems(Domain& domain)
 {
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
    //
    // MONOTONIC Q option
    //
@@ -2328,6 +2341,9 @@ void EvalEOSForElems(Domain& domain, Real_t *vnewc,
 static inline
 void ApplyMaterialPropertiesForElems(Domain& domain)
 {
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
    Index_t numElem = domain.numElem() ;
 
   if (numElem != 0) {
@@ -2431,6 +2447,9 @@ void UpdateVolumesForElems(Domain &domain,
 static inline
 void LagrangeElements(Domain& domain, Index_t numElem)
 {
+#ifdef USE_CALIPER
+   CALI_CXX_MARK_FUNCTION;
+#endif
   CalcLagrangeElements(domain) ;
 
   /* Calculate Q.  (Monotonic q option requires communication) */
@@ -2600,6 +2619,9 @@ void CalcTimeConstraintsForElems(Domain& domain) {
 static inline
 void LagrangeLeapFrog(Domain& domain)
 {
+#ifdef USE_CALIPER
+    CALI_CXX_MARK_FUNCTION;
+#endif
 #ifdef SEDOV_SYNC_POS_VEL_LATE
    Domain_member fieldData[6] ;
 #endif
@@ -2649,6 +2671,9 @@ void LagrangeLeapFrog(Domain& domain)
 
 int main(int argc, char *argv[])
 {
+#ifdef USE_CALIPER
+    CALI_CXX_MARK_FUNCTION;
+#endif
    Domain *locDom ;
    int numRanks ;
    int myRank ;
