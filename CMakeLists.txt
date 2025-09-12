@@ -2,9 +2,10 @@ cmake_minimum_required(VERSION 3.0)
 
 project(LULESH CXX)
 
-option(WITH_MPI    "Build LULESH with MPI"          TRUE)
-option(WITH_OPENMP "Build LULESH with OpenMP"       TRUE)
-option(WITH_SILO   "Build LULESH with silo support" FALSE)
+option(WITH_MPI     "Build LULESH with MPI"             TRUE)
+option(WITH_OPENMP  "Build LULESH with OpenMP"          TRUE)
+option(WITH_SILO    "Build LULESH with silo support"    FALSE)
+option(WITH_CALIPER "Build LULESH with Caliper support" FALSE)
 
 if (WITH_MPI)
   find_package(MPI REQUIRED)
@@ -13,6 +14,12 @@ if (WITH_MPI)
   list(APPEND LULESH_EXTERNAL_LIBS ${MPI_C_LIBRARIES} ${MPI_CXX_LIBRARIES})
 else()
   add_definitions("-DUSE_MPI=0")
+endif()
+
+if (WITH_CALIPER)
+    find_package(caliper)
+    add_definitions("-DUSE_CALIPER")
+    list(APPEND LULESH_EXTERNAL_LIBS caliper)
 endif()
 
 if (WITH_OPENMP)

@@ -16,6 +16,10 @@
 #define SEDOV_SYNC_POS_VEL_EARLY 1
 #endif
 
+#ifdef USE_CALIPER
+#include <caliper/cali.h>
+#endif
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdint.h>
